@@ -2,9 +2,18 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { submissions, votes } from "@/db/schema";
 import { getUserHash } from "@/lib/auth";
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
+
+function parseJsonSafe<T>(value: string | null, fallback: T): T {
+  if (value == null) return fallback;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+}
 
 export async function GET() {
   const userHash = await getUserHash();
@@ -19,29 +28,46 @@ export async function GET() {
     .orderBy(sql`${submissions.createdAt} DESC`)
     .all();
 
-  const result = mySubmissions.map((s) => {
-    const voteRows = db
-      .select({ vote: votes.vote, count: sql<number>`count(*)` })
-      .from(votes)
-      .where(eq(votes.submissionId, s.id))
-      .groupBy(votes.vote)
-      .all();
+  const submissionIds = mySubmissions.map((s) => s.id);
 
-    const voteCounts = { OQ: 0, 刚好: 0, 不行: 0, total: 0 };
-    for (const row of voteRows) {
-      const key = row.vote as keyof typeof voteCounts;
-      if (key in voteCounts) {
-        voteCounts[key] = row.count;
-        voteCounts.total += row.count;
-      }
+  const voteRows =
+    submissionIds.length === 0
+      ? []
+      : db
+          .select({
+            submissionId: votes.submissionId,
+            vote: votes.vote,
+            count: sql<number>`count(*)`,
+          })
+          .from(votes)
+          .where(inArray(votes.submissionId, submissionIds))
+          .groupBy(votes.submissionId, votes.vote)
+          .all();
+
+  const voteMap = new Map<number, { OQ: number; 刚好: number; 不行: number; total: number }>();
+  for (const row of voteRows) {
+    if (!voteMap.has(row.submissionId)) {
+      voteMap.set(row.submissionId, { OQ: 0, 刚好: 0, 不行: 0, total: 0 });
     }
+
+    const voteCounts = voteMap.get(row.submissionId)!;
+    const key = row.vote as keyof typeof voteCounts;
+
+    if (key === "OQ" || key === "刚好" || key === "不行") {
+      voteCounts[key] = row.count;
+      voteCounts.total += row.count;
+    }
+  }
+
+  const result = mySubmissions.map((s) => {
+    const voteCounts = voteMap.get(s.id) ?? { OQ: 0, 刚好: 0, 不行: 0, total: 0 };
 
     return {
       ...s,
-      awards: JSON.parse(s.awards),
-      research: JSON.parse(s.research),
-      otherInfo: s.otherInfo ? JSON.parse(s.otherInfo) : null,
-      targetSchool: JSON.parse(s.targetSchools),
+      awards: parseJsonSafe<unknown[]>(s.awards, []),
+      research: parseJsonSafe<unknown[]>(s.research, []),
+      otherInfo: parseJsonSafe<Record<string, string> | null>(s.otherInfo, null),
+      targetSchool: parseJsonSafe<Record<string, unknown> | null>(s.targetSchools, null),
       votes: voteCounts,
     };
   });
