@@ -22,7 +22,19 @@ export async function GET() {
 
   // Get submissions not by the user and not yet voted on
   let query = db
-    .select()
+    // [修复 1]: 显式选择字段，排除 userHash
+    .select({
+      id: submissions.id,
+      schoolTier: submissions.schoolTier,
+      schoolName: submissions.schoolName,
+      rank: submissions.rank,
+      totalStudents: submissions.totalStudents,
+      awards: submissions.awards,
+      research: submissions.research,
+      otherInfo: submissions.otherInfo,
+      targetSchools: submissions.targetSchools,
+      createdAt: submissions.createdAt,
+    })
     .from(submissions)
     .where(
       and(
@@ -70,6 +82,11 @@ export async function POST(request: NextRequest) {
 
   if (!schoolTier || !rank || !totalStudents) {
     return NextResponse.json({ error: "缺少必填字段" }, { status: 400 });
+  }
+
+  // [修复 2]: 增加服务端校验，防止排名大于总人数
+  if (rank > totalStudents) {
+    return NextResponse.json({ error: "排名不能大于总人数" }, { status: 400 });
   }
 
   const result = db
