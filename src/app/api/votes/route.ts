@@ -71,6 +71,7 @@ export async function POST(request: NextRequest) {
 
   const distribution = { OQ: 0, 刚好: 0, 不行: 0, total: 0 };
   for (const row of voteRows) {
+    if (row.vote === "不知道") continue;
     const key = row.vote as keyof typeof distribution;
     if (key in distribution) {
       distribution[key] = row.count;

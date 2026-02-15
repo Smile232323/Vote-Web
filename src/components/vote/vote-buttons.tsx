@@ -30,22 +30,36 @@ const voteConfig: { label: VoteOption; color: string; activeColor: string }[] = 
 
 export function VoteButtons({ onVote, disabled, selectedVote }: Props) {
   return (
-    <div className="grid grid-cols-3 gap-3">
-      {voteConfig.map(({ label, color, activeColor }) => (
-        <Button
-          key={label}
-          variant="outline"
-          size="lg"
-          disabled={disabled}
-          onClick={() => onVote(label)}
-          className={cn(
-            "text-base font-medium transition-all",
-            selectedVote === label ? activeColor : color
-          )}
-        >
-          {label}
-        </Button>
-      ))}
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-3">
+        {voteConfig.map(({ label, color, activeColor }) => (
+          <Button
+            key={label}
+            variant="outline"
+            size="lg"
+            disabled={disabled}
+            onClick={() => onVote(label)}
+            className={cn(
+              "text-base font-medium transition-all",
+              selectedVote === label ? activeColor : color
+            )}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={disabled}
+        onClick={() => onVote("不知道")}
+        className={cn(
+          "w-full text-muted-foreground",
+          selectedVote === "不知道" && "bg-muted"
+        )}
+      >
+        不知道（直接看答案）
+      </Button>
     </div>
   );
 }

@@ -60,6 +60,11 @@ export function VoteDistribution({ distribution, myVote }: Props) {
           </div>
         );
       })}
+      {myVote === "不知道" && (
+        <p className="text-xs text-muted-foreground text-center mt-1">
+          你选择了「不知道」
+        </p>
+      )}
       <p className="text-xs text-muted-foreground text-center mt-2">
         共 {distribution.total} 票
       </p>

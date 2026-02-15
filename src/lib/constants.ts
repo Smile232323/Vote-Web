@@ -73,6 +73,6 @@ export const ENGLISH_TYPES = [
   "托福",
 ] as const;
 
-export const VOTE_OPTIONS = ["OQ", "刚好", "不行"] as const;
+export const VOTE_OPTIONS = ["OQ", "刚好", "不行", "不知道"] as const;
 
 export type VoteOption = (typeof VOTE_OPTIONS)[number];

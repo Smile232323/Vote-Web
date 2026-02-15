@@ -9,13 +9,16 @@ import { eq, sql } from "drizzle-orm";
 export function calculateScore(userHash: string): number {
   // Use a single SQL query with window functions to calculate score
   const result = db.all<{ score: number }>(sql`
-    WITH vote_counts AS (
+    WITH valid_votes AS (
+      SELECT * FROM votes WHERE vote != '不知道'
+    ),
+    vote_counts AS (
       SELECT
         submission_id,
         vote,
         COUNT(*) as cnt,
         MAX(COUNT(*)) OVER (PARTITION BY submission_id) as max_cnt
-      FROM votes
+      FROM valid_votes
       GROUP BY submission_id, vote
     ),
     majority AS (
@@ -24,7 +27,7 @@ export function calculateScore(userHash: string): number {
       WHERE cnt = max_cnt
     )
     SELECT COUNT(*) as score
-    FROM votes v
+    FROM valid_votes v
     INNER JOIN majority m
       ON v.submission_id = m.submission_id
       AND v.vote = m.majority_vote

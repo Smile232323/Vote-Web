@@ -46,6 +46,7 @@ export async function GET() {
 
   const voteMap = new Map<number, { OQ: number; 刚好: number; 不行: number; total: number }>();
   for (const row of voteRows) {
+    if (row.vote === "不知道") continue;
     if (!voteMap.has(row.submissionId)) {
       voteMap.set(row.submissionId, { OQ: 0, 刚好: 0, 不行: 0, total: 0 });
     }

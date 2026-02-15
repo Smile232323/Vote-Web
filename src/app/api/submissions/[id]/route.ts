@@ -40,6 +40,7 @@ export async function GET(
 
   const voteCounts = { OQ: 0, 刚好: 0, 不行: 0, total: 0 };
   for (const row of voteRows) {
+    if (row.vote === "不知道") continue;
     const key = row.vote as keyof typeof voteCounts;
     if (key in voteCounts) {
       voteCounts[key] = row.count;
