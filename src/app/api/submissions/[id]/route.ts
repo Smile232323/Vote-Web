@@ -22,7 +22,20 @@ export async function GET(
   }
 
   const submission = db
-    .select()
+    .select({
+      id: submissions.id,
+      schoolTier: submissions.schoolTier,
+      schoolName: submissions.schoolName,
+      englishType: submissions.englishType,
+      englishScore: submissions.englishScore,
+      rank: submissions.rank,
+      totalStudents: submissions.totalStudents,
+      awards: submissions.awards,
+      research: submissions.research,
+      otherInfo: submissions.otherInfo,
+      targetSchools: submissions.targetSchools,
+      createdAt: submissions.createdAt,
+    })
     .from(submissions)
     .where(eq(submissions.id, submissionId))
     .get();
@@ -60,11 +73,18 @@ export async function GET(
     .get();
 
   return NextResponse.json({
-    ...submission,
+    id: submission.id,
+    schoolTier: submission.schoolTier,
+    schoolName: submission.schoolName,
+    englishType: submission.englishType,
+    englishScore: submission.englishScore,
+    rank: submission.rank,
+    totalStudents: submission.totalStudents,
     awards: JSON.parse(submission.awards),
     research: JSON.parse(submission.research),
     otherInfo: submission.otherInfo ? JSON.parse(submission.otherInfo) : null,
     targetSchool: JSON.parse(submission.targetSchools),
+    createdAt: submission.createdAt,
     votes: voteCounts,
     myVote: myVote?.vote || null,
   });

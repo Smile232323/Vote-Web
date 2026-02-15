@@ -5,6 +5,12 @@ import { getUserHash } from "@/lib/auth";
 import { eq, and, sql } from "drizzle-orm";
 import { VOTE_OPTIONS } from "@/lib/constants";
 
+function isSqliteConstraintError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  if (!("code" in error)) return false;
+  return String((error as { code?: unknown }).code).startsWith("SQLITE_CONSTRAINT");
+}
+
 export async function POST(request: NextRequest) {
   const userHash = await getUserHash();
   if (!userHash) {
@@ -52,14 +58,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "已经投过票了" }, { status: 400 });
   }
 
-  // Insert vote
-  db.insert(votes)
-    .values({
-      voterHash: userHash,
-      submissionId,
-      vote,
-    })
-    .run();
+  // Insert vote (guard race with unique index constraint)
+  try {
+    db.insert(votes)
+      .values({
+        voterHash: userHash,
+        submissionId,
+        vote,
+      })
+      .run();
+  } catch (error) {
+    if (isSqliteConstraintError(error)) {
+      return NextResponse.json({ error: "已经投过票了" }, { status: 400 });
+    }
+    console.error("insert vote failed", error);
+    return NextResponse.json({ error: "投票失败" }, { status: 500 });
+  }
 
   // Return vote distribution
   const voteRows = db

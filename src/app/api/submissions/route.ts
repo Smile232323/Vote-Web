@@ -27,6 +27,8 @@ export async function GET() {
       id: submissions.id,
       schoolTier: submissions.schoolTier,
       schoolName: submissions.schoolName,
+      englishType: submissions.englishType,
+      englishScore: submissions.englishScore,
       rank: submissions.rank,
       totalStudents: submissions.totalStudents,
       awards: submissions.awards,
@@ -80,13 +82,33 @@ export async function POST(request: NextRequest) {
     targetSchool,
   } = body;
 
-  if (!schoolTier || !rank || !totalStudents) {
+  if (!schoolTier) {
     return NextResponse.json({ error: "缺少必填字段" }, { status: 400 });
   }
 
-  // [修复 2]: 增加服务端校验，防止排名大于总人数
-  if (rank > totalStudents) {
+  const rankValue = Number(rank);
+  const totalStudentsValue = Number(totalStudents);
+
+  if (
+    !Number.isInteger(rankValue) ||
+    !Number.isInteger(totalStudentsValue) ||
+    rankValue <= 0 ||
+    totalStudentsValue <= 0
+  ) {
+    return NextResponse.json({ error: "排名和总人数必须是正整数" }, { status: 400 });
+  }
+
+  if (rankValue > totalStudentsValue) {
     return NextResponse.json({ error: "排名不能大于总人数" }, { status: 400 });
+  }
+
+  let englishScoreValue: number | null = null;
+  if (englishScore !== undefined && englishScore !== null && englishScore !== "") {
+    const parsed = Number(englishScore);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      return NextResponse.json({ error: "英语成绩无效" }, { status: 400 });
+    }
+    englishScoreValue = parsed;
   }
 
   const result = db
@@ -96,9 +118,9 @@ export async function POST(request: NextRequest) {
       schoolTier,
       schoolName: schoolName || null,
       englishType: englishType || null,
-      englishScore: englishScore || null,
-      rank,
-      totalStudents,
+      englishScore: englishScoreValue,
+      rank: rankValue,
+      totalStudents: totalStudentsValue,
       awards: JSON.stringify(awards || []),
       research: JSON.stringify(research || []),
       otherInfo: otherInfo ? JSON.stringify(otherInfo) : null,
