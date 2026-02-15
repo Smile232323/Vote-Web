@@ -58,6 +58,8 @@ export async function POST(request: NextRequest) {
   const {
     schoolTier,
     schoolName,
+    englishType,
+    englishScore,
     rank,
     totalStudents,
     awards,
@@ -76,6 +78,8 @@ export async function POST(request: NextRequest) {
       userHash,
       schoolTier,
       schoolName: schoolName || null,
+      englishType: englishType || null,
+      englishScore: englishScore || null,
       rank,
       totalStudents,
       awards: JSON.stringify(awards || []),

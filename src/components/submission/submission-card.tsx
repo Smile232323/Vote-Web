@@ -27,6 +27,7 @@ interface TargetSchoolDisplay {
   tier: string;
   advisor?: string;
   direction?: string;
+  degree?: string;
 }
 
 interface Props {
@@ -34,6 +35,8 @@ interface Props {
     id: number;
     schoolTier: string;
     schoolName: string | null;
+    englishType?: string | null;
+    englishScore?: number | null;
     rank: number;
     totalStudents: number;
     awards: AwardDisplay[];
@@ -60,6 +63,12 @@ export function SubmissionCard({ submission, children }: Props) {
             <span className="text-sm text-muted-foreground">
               {submission.schoolName}
             </span>
+          )}
+          {submission.englishType && (
+            <Badge variant="outline" className="text-xs">
+              {submission.englishType}
+              {submission.englishScore ? ` ${submission.englishScore}` : ""}
+            </Badge>
           )}
         </div>
         {info?.school && (
@@ -169,6 +178,11 @@ export function SubmissionCard({ submission, children }: Props) {
                 </Badge>
                 {submission.targetSchool.name && (
                   <span>{submission.targetSchool.name}</span>
+                )}
+                {submission.targetSchool.degree && submission.targetSchool.degree !== "随意" && (
+                  <Badge variant="outline" className="text-xs">
+                    {submission.targetSchool.degree}
+                  </Badge>
                 )}
                 {submission.targetSchool.advisor && submission.targetSchool.advisor !== "任意" && (
                   <span className="text-muted-foreground text-xs">

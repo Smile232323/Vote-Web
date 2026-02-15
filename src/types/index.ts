@@ -20,11 +20,14 @@ export interface TargetSchool {
   tier: string;
   advisor: string;
   direction: string;
+  degree?: string;
 }
 
 export interface SubmissionFormData {
   schoolTier: string;
   schoolName?: string;
+  englishType?: string;
+  englishScore?: number;
   rank: number;
   totalStudents: number;
   awards: Award[];
@@ -37,6 +40,8 @@ export interface SubmissionWithVotes {
   id: number;
   schoolTier: string;
   schoolName: string | null;
+  englishType?: string | null;
+  englishScore?: number | null;
   rank: number;
   totalStudents: number;
   awards: Award[];

@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SCHOOL_TIERS, ADVISOR_PREFERENCES } from "@/lib/constants";
+import { SCHOOL_TIERS, ADVISOR_PREFERENCES, DEGREE_OPTIONS } from "@/lib/constants";
 import type { TargetSchool } from "@/types";
 
 interface Props {
@@ -66,6 +66,24 @@ export function TargetSchoolSection({ target, onChange, otherInfo, onOtherInfoCh
             {ADVISOR_PREFERENCES.map((a) => (
               <SelectItem key={a} value={a}>
                 {a}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-2">
+        <Label>学位</Label>
+        <Select
+          value={target.degree || "随意"}
+          onValueChange={(v) => update("degree", v)}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {DEGREE_OPTIONS.map((d) => (
+              <SelectItem key={d} value={d}>
+                {d}
               </SelectItem>
             ))}
           </SelectContent>

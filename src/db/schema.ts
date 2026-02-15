@@ -19,6 +19,8 @@ export const submissions = sqliteTable("submissions", {
   totalStudents: integer("total_students").notNull(),
   awards: text("awards").notNull().default("[]"),
   research: text("research").notNull().default("[]"),
+  englishType: text("english_type"),
+  englishScore: integer("english_score"),
   otherInfo: text("other_info"),
   targetSchools: text("target_schools").notNull().default("[]"),
   createdAt: text("created_at")

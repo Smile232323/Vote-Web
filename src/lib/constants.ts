@@ -60,6 +60,19 @@ export const ADVISOR_PREFERENCES = [
   "好导",
 ] as const;
 
+export const DEGREE_OPTIONS = [
+  "随意",
+  "硕士",
+  "直博",
+] as const;
+
+export const ENGLISH_TYPES = [
+  "无",
+  "六级",
+  "雅思",
+  "托福",
+] as const;
+
 export const VOTE_OPTIONS = ["OQ", "刚好", "不行"] as const;
 
 export type VoteOption = (typeof VOTE_OPTIONS)[number];

@@ -14,6 +14,8 @@ interface Submission {
   id: number;
   schoolTier: string;
   schoolName: string | null;
+  englishType?: string | null;
+  englishScore?: number | null;
   rank: number;
   totalStudents: number;
   awards: Array<{ category: string; name: string; level: string }>;

@@ -18,6 +18,8 @@ export function SubmissionForm() {
 
   const [schoolTier, setSchoolTier] = useState("");
   const [schoolName, setSchoolName] = useState("");
+  const [englishType, setEnglishType] = useState("");
+  const [englishScore, setEnglishScore] = useState("");
   const [rank, setRank] = useState("");
   const [totalStudents, setTotalStudents] = useState("");
   const [awards, setAwards] = useState<Award[]>([]);
@@ -27,6 +29,7 @@ export function SubmissionForm() {
     tier: "",
     advisor: "任意",
     direction: "任意",
+    degree: "随意",
   });
 
   async function handleSubmit() {
@@ -51,6 +54,8 @@ export function SubmissionForm() {
         body: JSON.stringify({
           schoolTier,
           schoolName: schoolName || undefined,
+          englishType: englishType && englishType !== "无" ? englishType : undefined,
+          englishScore: englishScore ? parseInt(englishScore) : undefined,
           rank: parseInt(rank),
           totalStudents: parseInt(totalStudents),
           awards,
@@ -90,6 +95,10 @@ export function SubmissionForm() {
             schoolName={schoolName}
             onSchoolTierChange={setSchoolTier}
             onSchoolNameChange={setSchoolName}
+            englishType={englishType}
+            englishScore={englishScore}
+            onEnglishTypeChange={setEnglishType}
+            onEnglishScoreChange={setEnglishScore}
             otherInfo={otherInfo.school || ""}
             onOtherInfoChange={(v) => setOtherInfo({ ...otherInfo, school: v })}
           />
